@@ -81,7 +81,7 @@
     { key: 'email', v: 'amFud2JyQHByb3Rvbm1haWwuY29t', href: v => 'mailto:' + v },
     // temporarily hidden:
     // { key: 'LinkedIn', v: btoa('linkedin.com/in/…'), href: v => 'https://www.' + v },
-    { key: 'GitHub', v: 'Z2l0aHViLmNvbS9qYW5td2ViZXI=', href: v => 'https://' + v },
+    // { key: 'GitHub', v: 'Z2l0aHViLmNvbS9qYW5td2ViZXI=', href: v => 'https://' + v },
   ];
 
   /* ---------- golden spiral (layout grid of the experience section) ---------- */

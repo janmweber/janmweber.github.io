@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1a19">
+  <meta name="description" content="Wann lohnt sich ein komplexeres Modell für die Volatilitätsprognose? Sieben Modelle für die SPY-Varianz im historischen Vergleich.">
+  <title>Volatility Forecasting · Jan Weber</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- German is the page text; English sits in data-en / data-en-aria / data-en-title (see i18n.js).
+       All numbers come from the walk-forward backtest in github.com/janmweber/volatility-forecast;
+       data/forecasts.json is exported by scripts/export_volatility_forecast.py. -->
+  <script defer src="i18n.js"></script>
+  <script defer src="chart.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="nav-tab" href="https://janmweber.com/#work">Jan Weber</a>
+      <span class="header-rule" aria-hidden="true"></span>
+      <nav class="header-nav" aria-label="Seitennavigation" data-en-aria="Page navigation">
+        <a class="nav-tab" href="#ergebnisse" data-en="Results">Ergebnisse</a>
+        <a class="nav-tab" href="#chart">Chart</a>
+        <a class="nav-tab" href="#methodik" data-en="Method">Methodik</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Sprache" data-en-aria="Language">
+        <button class="nav-tab lang-tab" type="button" data-lang="de" lang="de" aria-pressed="true">DE</button>
+        <button class="nav-tab lang-tab" type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow" data-en="02 · SPY volatility, walk-forward backtest">02 · SPY-Volatilität, Walk-forward-Backtest</p>
+      <h1 id="title"><span>Volatility</span> <span>Forecasting</span></h1>
+      <p class="question" data-en="When is a more complex model worth it for forecasting volatility?">Wann lohnt sich ein komplexeres Modell für die Volatilitätsprognose?</p>
+      <p class="intro" data-en="The project forecasts the average daily variance of SPY over the next 1, 5 or 22 trading days, each time after the close. Seven models, from a naive average through GARCH and HAR to LightGBM, are compared on the same 17 years of history.">Das Projekt prognostiziert die durchschnittliche tägliche Varianz des SPY über die nächsten 1, 5 oder 22 Handelstage, jeweils nach Börsenschluss. Sieben Modelle, vom einfachen Durchschnitt über GARCH und HAR bis LightGBM, werden auf denselben 17 Jahren Historie verglichen.</p>
+    </section>
+
+    <!-- ============ KEY RESULTS ============ -->
+    <section class="results-grid" id="ergebnisse" aria-labelledby="results-title">
+      <h2 class="sr-only" id="results-title" data-en="Key results">Zentrale Ergebnisse</h2>
+      <article class="panel stat">
+        <p class="stat-k" data-en="1 trading day">1 Handelstag</p>
+        <p class="stat-v" data-en="−9.1%">−9,1&nbsp;%</p>
+        <p class="stat-t" data-en="less QLIKE loss for LightGBM than for GARCH (relative 0.909, Holm-adjusted DM test p = 0.004).">weniger QLIKE-Verlust bei LightGBM als bei GARCH (relativ 0,909, Holm-adjustierter DM-Test p = 0,004).</p>
+      </article>
+      <article class="panel stat">
+        <p class="stat-k" data-en="22 trading days">22 Handelstage</p>
+        <p class="stat-v" data-en="1.00 &lt;span class=&quot;stat-sep&quot;&gt;·&lt;/span&gt; 2.02×">1,00 <span class="stat-sep">·</span> 2,02×</p>
+        <p class="stat-t" data-en="QLIKE almost equal to GARCH (1.003), but LightGBM’s MSE is about twice as high (2.02).">QLIKE fast gleich wie GARCH (1,003), aber der MSE von LightGBM ist etwa doppelt so hoch (2,02).</p>
+      </article>
+      <article class="panel stat">
+        <p class="stat-k" data-en="Sample">Stichprobe</p>
+        <p class="stat-v" data-en="4,284">4.284</p>
+        <p class="stat-t" data-en="forecast dates from 19 Dec 2008 to 31 Dec 2025, seven models, three horizons, no tuning on the test period.">Prognosedaten vom 19.12.2008 bis 31.12.2025, sieben Modelle, drei Horizonte, kein Tuning auf dem Testzeitraum.</p>
+      </article>
+      <p class="takeaway" data-en="Short term, the more complex model pays off. Over a month it does not: it is just as good on QLIKE, but its large misses weigh twice as heavily in squared error. All tests compare each model with GARCH, not the best models with each other.">Kurzfristig lohnt sich das komplexere Modell, über einen Monat nicht: Beim QLIKE ist es nur gleichauf, und große Fehlschätzungen wiegen im quadratischen Fehler doppelt so schwer. Alle Tests vergleichen jedes Modell mit GARCH, nicht die besten Modelle untereinander.</p>
+    </section>
+
+    <!-- ============ INTERACTIVE CHART ============ -->
+    <section class="chart-section" id="chart" aria-labelledby="chart-title">
+      <div class="sec-head">
+        <p class="eyebrow" data-en="Interactive">Interaktiv</p>
+        <h2 class="h-section" id="chart-title" data-en="Forecast versus realization">Prognose gegen Realisierung</h2>
+      </div>
+      <div class="panel chart-card">
+        <div class="controls-row">
+          <div class="seg" role="group" aria-label="Prognosehorizont" data-en-aria="Forecast horizon" id="horizon">
+            <span class="seg-k" data-en="Horizon">Horizont</span>
+            <button type="button" data-h="1" aria-pressed="true" data-en="1 day">1 Tag</button>
+            <button type="button" data-h="5" aria-pressed="false" data-en="5 days">5 Tage</button>
+            <button type="button" data-h="22" aria-pressed="false" data-en="22 days">22 Tage</button>
+          </div>
+          <div class="seg" role="group" aria-label="Zeitraum" data-en-aria="Period" id="period">
+            <span class="seg-k" data-en="Period">Zeitraum</span>
+            <button type="button" data-p="all" aria-pressed="true" data-en="All">Gesamt</button>
+            <button type="button" data-p="2020" aria-pressed="false">2020</button>
+            <button type="button" data-p="2022" aria-pressed="false">2022</button>
+            <button type="button" data-p="2025" aria-pressed="false">2025</button>
+          </div>
+        </div>
+        <div class="legend-toggles" id="series" role="group" aria-label="Reihen ein- und ausblenden" data-en-aria="Show or hide series"></div>
+        <div class="plot">
+          <canvas id="vol-chart" role="img" aria-label="Annualisierte Volatilität in Prozent: Prognosen der Modelle und spätere Realisierung je Prognosedatum" data-en-aria="Annualized volatility in percent: model forecasts and later realization per forecast date"></canvas>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <p class="chart-note" data-en="Annualized volatility in percent, 100 × √(252 × average daily variance). Forecast and realization share the forecast date: the realization is the variance measured over the following trading days. Hover or tap for values.">Annualisierte Volatilität in Prozent, 100 × √(252 × durchschnittliche Tagesvarianz). Prognose und Realisierung stehen beim selben Prognosedatum: Die Realisierung ist die in den folgenden Handelstagen gemessene Varianz. Für Werte über den Chart fahren oder tippen.</p>
+        <p class="chart-note stand" id="stand"></p>
+        <p class="chart-error" id="chart-error" hidden></p>
+      </div>
+    </section>
+
+    <!-- ============ MODEL COMPARISON ============ -->
+    <section class="compare" aria-labelledby="compare-title">
+      <div class="sec-head">
+        <p class="eyebrow" data-en="Model comparison">Modellvergleich</p>
+        <h2 class="h-section" id="compare-title" data-en="Loss relative to GARCH">Verlust relativ zu GARCH</h2>
+      </div>
+      <p class="lead" data-en="Each value is a model’s mean loss divided by GARCH’s mean loss on the same dates. Below 1 means better than GARCH: 0.909 is 9.1% less loss.">Jeder Wert ist der mittlere Verlust eines Modells geteilt durch den von GARCH an denselben Tagen. Unter 1 heißt besser als GARCH: 0,909 bedeutet 9,1 % weniger Verlust.</p>
+      <div class="table-wrap panel">
+        <table class="rel-table" id="rel-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2" data-en="Model">Modell</th>
+              <th scope="colgroup" colspan="2" data-en="1 day">1 Tag</th>
+              <th scope="colgroup" colspan="2" data-en="5 days">5 Tage</th>
+              <th scope="colgroup" colspan="2" data-en="22 days">22 Tage</th>
+            </tr>
+            <tr><th>QLIKE</th><th>MSE</th><th>QLIKE</th><th>MSE</th><th>QLIKE</th><th>MSE</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="footnote" data-en="* HAR-X: the linear variance regression hit the daily floor of 10⁻¹² on 765 of 4,283 one-day dates. Near-zero forecasts make QLIKE explode while MSE stays inconspicuous. Bold: lowest value per column.">* HAR-X: Die lineare Varianzregression lag an 765 von 4.283 Ein-Tages-Prognosedaten auf der Untergrenze von 10⁻¹². Prognosen nahe null lassen den QLIKE explodieren, während der MSE unauffällig bleibt. Fett: niedrigster Wert je Spalte.</p>
+
+      <figure class="figure panel">
+        <img src="img/relative_qlike.png" width="1500" height="1200" loading="lazy" alt="Balkendiagramm: relativer QLIKE je Modell und Horizont, oben bis 2, unten logarithmisch" data-en-alt="Bar chart: relative QLIKE by model and horizon, top capped at 2, bottom on a log scale">
+        <figcaption data-en="Relative QLIKE by model and horizon. Top: detail near the benchmark; bottom: full range on a log scale. From the research report.">Relativer QLIKE nach Modell und Horizont. Oben das Detail um den Benchmark, unten die volle Spanne logarithmisch. Aus dem Research Report.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ STRESS PERIOD ============ -->
+    <section class="stress" aria-labelledby="stress-title">
+      <div class="sec-head">
+        <p class="eyebrow" data-en="Stress period">Stressphase</p>
+        <h2 class="h-section" id="stress-title" data-en="2020: the Covid crash">2020: der Corona-Crash</h2>
+      </div>
+      <p class="lead" data-en="In March 2020 every model reacted late. At 22 days the realized volatility peaks before the forecasts, because it already contains the days that follow. The naive average stays high long after the crash.">Im März 2020 reagierten alle Modelle verspätet. Bei 22 Tagen erreicht die realisierte Volatilität ihre Spitze vor den Prognosen, weil sie die folgenden Tage bereits enthält. Der naive Durchschnitt bleibt noch lange nach dem Crash hoch.</p>
+      <figure class="figure panel">
+        <img src="img/stress_2020.png" width="1800" height="1500" loading="lazy" alt="Drei Panels für 2020: Prognosen aller Modelle und realisierte Volatilität für 1, 5 und 22 Handelstage" data-en-alt="Three panels for 2020: forecasts of all models and realized volatility for 1, 5 and 22 trading days">
+        <figcaption data-en="Forecasts and realized volatility in 2020, plotted at the forecast date. From the research report, which also covers 2022.">Prognosen und realisierte Volatilität 2020, eingetragen beim Prognosedatum. Aus dem Research Report, der auch 2022 zeigt.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ METHOD ============ -->
+    <section class="model" id="methodik" aria-labelledby="model-title">
+      <div>
+        <p class="eyebrow" data-en="Method">Methodik</p>
+        <h2 id="model-title" data-en="How the comparison works">So funktioniert der Vergleich</h2>
+      </div>
+      <div class="model-copy">
+        <p data-en="Data: daily open, high, low and close of SPY (Yahoo Finance, 2005 to 2025) and the VIX close. Each day’s variance is estimated from the price range with the Garman–Klass estimator. The target is the average of these daily variances over the next 1, 5 or 22 trading days.">Daten: tägliche Eröffnungs-, Hoch-, Tief- und Schlusskurse des SPY (Yahoo Finance, 2005 bis 2025) und der VIX-Schlusskurs. Die Tagesvarianz wird aus der Kursspanne mit dem Garman-Klass-Schätzer bestimmt. Ziel ist der Durchschnitt dieser Tagesvarianzen über die nächsten 1, 5 oder 22 Handelstage.</p>
+        <p data-en="Models: naive 22-day average, EWMA, GARCH(1,1), GJR-GARCH, HAR, HAR-X with VIX and return sign, and LightGBM with the same inputs as HAR-X. Walk-forward: the first forecast follows 1,000 trading days, parameters are re-estimated every 22 days on an expanding window, and nothing is tuned on the test period.">Modelle: naiver 22-Tage-Durchschnitt, EWMA, GARCH(1,1), GJR-GARCH, HAR, HAR-X mit VIX und Vorzeichen der Rendite sowie LightGBM mit denselben Eingaben wie HAR-X. Walk-forward: Die erste Prognose folgt nach 1.000 Handelstagen, die Parameter werden alle 22 Tage auf einem wachsenden Fenster neu geschätzt, und auf dem Testzeitraum wird nichts getunt.</p>
+        <p data-en="Evaluation: all models are scored on the same dates with QLIKE and MSE, relative to GARCH. Diebold–Mariano tests with Newey–West errors and a Holm adjustment across all models, horizons and both losses. Limits: one ETF, daily prices instead of intraday data, and a single historical sample without a fresh holdout.">Bewertung: Alle Modelle werden an denselben Tagen mit QLIKE und MSE relativ zu GARCH bewertet. Diebold-Mariano-Tests mit Newey-West-Fehlern und Holm-Korrektur über alle Modelle, Horizonte und beide Verlustfunktionen. Grenzen: ein einzelner ETF, Tageskurse statt Intraday-Daten und eine einzige historische Stichprobe ohne frischen Holdout.</p>
+        <p class="links">
+          <a href="https://github.com/janmweber/volatility-forecast" data-en="Code on GitHub ↗">Code auf GitHub ↗</a>
+          <a href="https://github.com/janmweber/volatility-forecast/blob/master/reports/report.md" data-en="Research report ↗">Research Report ↗</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <div class="footer-meta"><span>Volatility Forecasting</span><span data-en="Historical backtest, no trading recommendation">Historischer Backtest, keine Handelsempfehlung</span></div>
+    <div class="header-inner footer-bar">
+      <a class="nav-tab" href="https://janmweber.com/#top">Jan Weber</a>
+      <span class="header-rule" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://janmweber.com/#work" data-en="Projects">Projekte</a>
+      <a class="nav-tab" href="https://janmweber.com/#contact" data-en="Contact">Kontakt</a>
+    </div>
+  </footer>
+</body>
+</html>

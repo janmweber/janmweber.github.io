@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="model.js"></script>
   <script defer src="replay.js"></script>
+  <script defer src="art.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -27,7 +28,8 @@
 
   <main class="shell">
     <section class="hero" aria-labelledby="title">
-      <p class="eyebrow"><span></span> Interaktives Optionslabor</p>
+      <canvas class="hero-art" data-sculpt="hedge" data-color="#ddd6f2" data-speed="0.35" aria-hidden="true"></canvas>
+      <p class="eyebrow">04 · Interaktives Optionslabor</p>
       <h1 id="title"><span>Delta Hedge</span> <span>Replay</span></h1>
       <p class="intro">Wie verändert Delta-Hedging den Gewinn und Verlust eines Short Calls? Spiele die Positionen auf demselben simulierten Kurspfad durch.</p>
     </section>
@@ -108,7 +110,7 @@
 
     <section class="model" id="modell" aria-labelledby="model-title">
       <div>
-        <p class="eyebrow"><span></span> Methodik</p>
+        <p class="eyebrow">Methodik</p>
         <h2 id="model-title">So rechnet das Replay</h2>
       </div>
       <div class="model-copy">
@@ -118,6 +120,15 @@
       </div>
     </section>
   </main>
-  <footer class="shell footer"><span>Delta Hedge Replay</span><span>Simulierte Marktdaten</span></footer>
+  <footer class="shell footer">
+    <div class="footer-meta"><span>Delta Hedge Replay</span><span>Simulierte Marktdaten</span></div>
+    <div class="header-inner footer-bar">
+      <a class="nav-tab" href="https://janmweber.com/#top">Jan Weber</a>
+      <span class="header-rule" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://janmweber.com/#work">Projekte</a>
+      <a class="nav-tab" href="https://janmweber.com/#contact">Kontakt</a>
+    </div>
+  </footer>
+  <script>document.addEventListener("DOMContentLoaded", () => window.JW && JW.initArt && JW.initArt());</script>
 </body>
 </html>

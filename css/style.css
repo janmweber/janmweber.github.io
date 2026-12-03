@@ -62,6 +62,9 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 .stagger span{display:block}
 .stagger .s-2{text-align:right}
 .stagger .s-3{padding-left:22%}
+.stagger .s-4{text-align:right}
+.statement .stagger{font-size:clamp(34px,5.6vw,72px)}
+.statement .stagger .s-3{padding-left:12%}
 
 
 /* scroll reveal */

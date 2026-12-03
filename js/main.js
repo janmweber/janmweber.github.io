@@ -1,4 +1,5 @@
-/* Site shell: golden spiral, principles carousel, scroll effects, blog filter, clock, contact reveal. */
+/* Site shell: golden spiral, principles carousel, scroll effects, blog filter, clock, contact reveal.
+   Principles and blog are optional: their code only runs if the section is in the page. */
 (() => {
   'use strict';
   const JW = (window.JW = window.JW || {});
@@ -9,9 +10,10 @@
   /* Contact details — base64 so they are not sitting in the HTML for scrapers.
      Encode a new value in the browser console with btoa('text'). */
   const CONTACTS = [
-    { k: 'Email', v: 'amFuLndlYmVyQHN0dWRlbnQua2l0LmVkdQ==', href: v => 'mailto:' + v },
-    { k: 'LinkedIn', v: 'bGlua2VkaW4uY29tL2luL2phbi13ZWJlcg==', href: v => 'https://www.' + v },
-    { k: 'GitHub', v: 'Z2l0aHViLmNvbS9qYW5td2ViZXI=', href: v => 'https://' + v },
+    { k: 'Email', v: 'amFud2JyQHByb3Rvbm1haWwuY29t', href: v => 'mailto:' + v },
+    // temporarily hidden:
+    // { k: 'LinkedIn', v: btoa('linkedin.com/in/…'), href: v => 'https://www.' + v },
+    // { k: 'GitHub', v: 'Z2l0aHViLmNvbS9qYW5td2ViZXI=', href: v => 'https://' + v },
   ];
 
   /* ---------- golden spiral (layout grid of the experience section) ---------- */
@@ -51,7 +53,8 @@
     };
     bundle(-80, 640, 620, 70, -18, 26, 0.35);
     bundle(820, 120, 520, 60, 62, 22, 0.28);
-    $('.stoa-waves').innerHTML = out;
+    const wv = $('.stoa-waves');
+    if (wv) wv.innerHTML = out;
   })();
 
   /* ---------- principles carousel ---------- */
@@ -74,9 +77,9 @@
       aside: 'Carl Friedrich Gauss, 1777–1855. Least squares, the normal distribution, and a habit of publishing only what was finished.' },
   ];
   let qi = 0, qArt = null;
-  const tabs = $('#stoa-tabs'), thumbs = $('#q-thumbs');
-  tabs.innerHTML = QUOTES.map((q, i) => `<button data-i="${i}">${q.topic.replace('On ', '').replace(/^./, c => c.toUpperCase())}</button>`).join('');
-  thumbs.innerHTML = QUOTES.map((q, i) => `<button class="thumb" data-i="${i}" aria-label="${q.name}"><canvas></canvas></button>`).join('');
+  const tabs = $('#stoa-tabs'), thumbs = $('#q-thumbs'), hasStoa = !!(tabs && thumbs);
+  if (hasStoa) tabs.innerHTML = QUOTES.map((q, i) => `<button data-i="${i}">${q.topic.replace('On ', '').replace(/^./, c => c.toUpperCase())}</button>`).join('');
+  if (hasStoa) thumbs.innerHTML = QUOTES.map((q, i) => `<button class="thumb" data-i="${i}" aria-label="${q.name}"><canvas></canvas></button>`).join('');
   function showQuote(i, animate = true) {
     qi = (i + QUOTES.length) % QUOTES.length;
     const q = QUOTES[qi];
@@ -96,13 +99,16 @@
     els.forEach(e => e.classList.add('fade'));
     setTimeout(apply, 380);
   }
-  tabs.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) showQuote(+b.dataset.i); });
-  thumbs.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) showQuote(+b.dataset.i); });
-  $('#q-prev').addEventListener('click', () => showQuote(qi - 1));
-  $('#q-next').addEventListener('click', () => showQuote(qi + 1));
+  if (hasStoa) {
+    tabs.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) showQuote(+b.dataset.i); });
+    thumbs.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) showQuote(+b.dataset.i); });
+    $('#q-prev').addEventListener('click', () => showQuote(qi - 1));
+    $('#q-next').addEventListener('click', () => showQuote(qi + 1));
+  }
 
   /* ---------- blog filter ---------- */
-  $('#blog-tabs').addEventListener('click', e => {
+  const blogTabs = $('#blog-tabs');
+  if (blogTabs) blogTabs.addEventListener('click', e => {
     const b = e.target.closest('[data-filter]');
     if (!b) return;
     const f = b.dataset.filter;
@@ -183,10 +189,12 @@
 
   /* ---------- boot ---------- */
   if (JW.initArt) JW.initArt();
-  qArt = $('#q-art')._sculpt || null;
-  $$('.thumb canvas', thumbs).forEach((cv, i) => {
-    requestAnimationFrame(() => new JW.Sculpture(cv, { shape: QUOTES[i].shape, color: '#ddd6f2', static: true, speed: 0, yaw: 0.9 }));
-  });
-  showQuote(0, false);
+  if (hasStoa) {
+    qArt = $('#q-art')._sculpt || null;
+    $$('.thumb canvas', thumbs).forEach((cv, i) => {
+      requestAnimationFrame(() => new JW.Sculpture(cv, { shape: QUOTES[i].shape, color: '#ddd6f2', static: true, speed: 0, yaw: 0.9 }));
+    });
+    showQuote(0, false);
+  }
   if (JW.initGame) JW.initGame();
 })();

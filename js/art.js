@@ -70,18 +70,23 @@
     const x = Math.sin(ph) * Math.cos(th), y = Math.cos(ph), z = Math.sin(ph) * Math.sin(th), n = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1, r = 0.27;
     return [X(0) + (x / n) * r, Y(100) + (y / n) * r * 1.35, front + (z / n) * r];
   }
-  // volatility "landscape": time runs left to right (2009-2025), depth is the forecast horizon.
+  // volatility icon: time runs left to right (2009-2025), one ribbon per forecast horizon.
   // Stress episodes are bumps; a longer horizon spreads and flattens them, like the averaged target.
   const VOL_BUMPS = [[2011.6, 0.45, 0.012], [2015.65, 0.25, 0.01], [2018.1, 0.3, 0.01], [2020.2, 1.0, 0.016], [2022.4, 0.38, 0.035], [2025.3, 0.45, 0.01]];
-  function volsurf(u, v) {
+  // Volatility: the same stress history at three horizons (1, 5, 22 days), smoother further back
+  function volHeight(u, v) {
     const year = 2009 + 17 * u, spread = 1 + 2.4 * v, damp = 1 / (1 + 0.7 * v);
     let h = 0.14 + 0.03 * Math.sin(u * 61) * (1 - v) + 0.02 * Math.sin(u * 23 + 1.3);
-    for (const [c, amp, w] of VOL_BUMPS) h += amp * damp * Math.exp(-(((year - 2009) / 17 - (c - 2009) / 17) ** 2) / (2 * (w * spread) ** 2));
-    return [(u - 0.5) * 4.2, h * 2.1 - 0.7, (v - 0.5) * 1.6];
+    for (const [c, amp, wd] of VOL_BUMPS) h += amp * damp * Math.exp(-(((year - c) / 17) ** 2) / (2 * (wd * spread) ** 2));
+    return h;
+  }
+  function volRibbons(u, v) {
+    const k = Math.min(2, Math.floor(v * 3)), w = v * 3 - k;
+    return [(u - 0.5) * 4.2, volHeight(u, k / 2) * 2.1 - 0.7, (k - 1) * 0.75 + (w - 0.5) * 0.35];
   }
   const SHAPES = {
     hedge: { f: hedge, tilt: 0.42, zoom: 1.25, swing: 0.55, yaw0: -0.3 },
-    volsurf: { f: volsurf, tilt: 0.5, zoom: 1.22, swing: 0.5, yaw0: -0.35 },
+    volribbons: { f: volRibbons, tilt: 0.55, zoom: 1.2, swing: 0.45, yaw0: -0.4 },
     trefoil: { closed: true, f: trefoil, tilt: 0.35 },
     mixture: { f: polar(3, (x, z) => 2.3 * g2(x, z, -0.9, -0.35, 0.72) + 1.55 * g2(x, z, 1.05, 0.55, 0.62) + 0.7 * g2(x, z, 0.3, -1.4, 0.5)), tilt: 0.7, zoom: 1.45 },
     bell: { f: polar(3, (x, z) => 2.8 * g2(x, z, 0, 0, 0.85)), tilt: 0.5, zoom: 1.1 },

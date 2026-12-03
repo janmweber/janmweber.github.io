@@ -13,8 +13,8 @@
   const COLORS = {
     realized: "#e9e7d2",
     naive: "#7d7787",
-    ewma: "#6f95c4",
-    garch: "#c8c793",
+    ewma: "#5fa3a0",
+    garch: "#6f95c4",
     gjr_garch: "#7fb08f",
     har: "#b8a6df",
     harx: "#d39b6a",
@@ -273,6 +273,7 @@
     .then((json) => {
       data = json;
       renderToggles(); renderTable(); renderStand(); bind(); draw();
+      window.dispatchEvent(new CustomEvent("vf:data", { detail: json }));   // figures.js draws the static figures
       document.fonts && document.fonts.ready.then(draw);
     })
     .catch((err) => {
@@ -280,5 +281,6 @@
       box.textContent = t("error", err.message || String(err));
       box.hidden = false;
       document.querySelector(".plot").hidden = true;
+      window.dispatchEvent(new CustomEvent("vf:error"));
     });
 })();

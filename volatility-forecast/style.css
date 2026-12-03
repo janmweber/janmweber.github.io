@@ -144,6 +144,10 @@ h2 { margin: 0; font: 500 1.46rem/1.12 var(--display); text-transform: uppercase
 /* ---------- figures ---------- */
 .figure { margin: 26px 0 0; padding: 14px; }
 .figure img { display: block; width: 100%; height: auto; border-radius: 3px; background: #fff; }
+.fig-dark { padding: clamp(14px, 2.4vw, 26px); }
+.fig { width: 100%; min-height: 120px; }
+.figure .fig-fallback[hidden], .fig[hidden] { display: none; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
 .figure figcaption { margin-top: 10px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
 
 /* ---------- method ---------- */

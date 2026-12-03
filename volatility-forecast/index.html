@@ -14,6 +14,7 @@
        All numbers come from the walk-forward backtest in github.com/janmweber/volatility-forecast;
        data/forecasts.json is exported by scripts/export_volatility_forecast.py. -->
   <script defer src="i18n.js"></script>
+  <script defer src="figures.js"></script>
   <script defer src="chart.js"></script>
 </head>
 <body>
@@ -119,9 +120,10 @@
       </div>
       <p class="footnote" data-en="* HAR-X: the linear variance regression hit the daily floor of 10⁻¹² on 765 of 4,283 one-day dates. Near-zero forecasts make QLIKE explode while MSE stays inconspicuous. Bold: lowest value per column.">* HAR-X: Die lineare Varianzregression lag an 765 von 4.283 Ein-Tages-Prognosedaten auf der Untergrenze von 10⁻¹². Prognosen nahe null lassen den QLIKE explodieren, während der MSE unauffällig bleibt. Fett: niedrigster Wert je Spalte.</p>
 
-      <figure class="figure panel">
-        <img src="img/relative_qlike.png" width="1500" height="1200" loading="lazy" alt="Balkendiagramm: relativer QLIKE je Modell und Horizont, oben bis 2, unten logarithmisch" data-en-alt="Bar chart: relative QLIKE by model and horizon, top capped at 2, bottom on a log scale">
-        <figcaption data-en="Relative QLIKE by model and horizon. Top: detail near the benchmark; bottom: full range on a log scale. From the research report.">Relativer QLIKE nach Modell und Horizont. Oben das Detail um den Benchmark, unten die volle Spanne logarithmisch. Aus dem Research Report.</figcaption>
+      <figure class="figure panel fig-dark">
+        <div class="fig" id="fig-qlike" role="img" aria-label="Balkendiagramm: relativer QLIKE je Modell und Horizont als Abweichung von GARCH; Balken nach links bedeuten weniger Verlust" data-en-aria="Bar chart: relative QLIKE by model and horizon as deviation from GARCH; bars to the left mean less loss"></div>
+        <img class="fig-fallback" src="img/relative_qlike.png" width="1500" height="1200" loading="lazy" hidden alt="Balkendiagramm: relativer QLIKE je Modell und Horizont, oben bis 2, unten logarithmisch" data-en-alt="Bar chart: relative QLIKE by model and horizon, top capped at 2, bottom on a log scale">
+        <figcaption data-en="Relative QLIKE by model and horizon, sorted by the one-day result. Each bar starts at GARCH = 1; bars to the left mean less loss. HAR-X at 1 and 5 days runs far off the scale. Same values as in the research report.">Relativer QLIKE nach Modell und Horizont, sortiert nach dem Ergebnis für einen Tag. Jeder Balken beginnt bei GARCH = 1; nach links heißt weniger Verlust. HAR-X liegt bei 1 und 5 Tagen weit außerhalb der Skala. Gleiche Werte wie im Research Report.</figcaption>
       </figure>
     </section>
 
@@ -132,9 +134,10 @@
         <h2 class="h-section" id="stress-title" data-en="2020: the Covid crash">2020: der Corona-Crash</h2>
       </div>
       <p class="lead" data-en="In March 2020 every model reacted late. At 22 days the realized volatility peaks before the forecasts, because it already contains the days that follow. The naive average stays high long after the crash.">Im März 2020 reagierten alle Modelle verspätet. Bei 22 Tagen erreicht die realisierte Volatilität ihre Spitze vor den Prognosen, weil sie die folgenden Tage bereits enthält. Der naive Durchschnitt bleibt noch lange nach dem Crash hoch.</p>
-      <figure class="figure panel">
-        <img src="img/stress_2020.png" width="1800" height="1500" loading="lazy" alt="Drei Panels für 2020: Prognosen aller Modelle und realisierte Volatilität für 1, 5 und 22 Handelstage" data-en-alt="Three panels for 2020: forecasts of all models and realized volatility for 1, 5 and 22 trading days">
-        <figcaption data-en="Forecasts and realized volatility in 2020, plotted at the forecast date. From the research report, which also covers 2022.">Prognosen und realisierte Volatilität 2020, eingetragen beim Prognosedatum. Aus dem Research Report, der auch 2022 zeigt.</figcaption>
+      <figure class="figure panel fig-dark">
+        <div class="fig" id="fig-stress" role="img" aria-label="Drei Panels für 2020: Prognosen von Naive, GARCH, HAR und LightGBM und realisierte Volatilität für 1, 5 und 22 Handelstage" data-en-aria="Three panels for 2020: forecasts from Naive, GARCH, HAR and LightGBM and realized volatility for 1, 5 and 22 trading days"></div>
+        <img class="fig-fallback" src="img/stress_2020.png" width="1800" height="1500" loading="lazy" hidden alt="Drei Panels für 2020: Prognosen aller Modelle und realisierte Volatilität für 1, 5 und 22 Handelstage" data-en-alt="Three panels for 2020: forecasts of all models and realized volatility for 1, 5 and 22 trading days">
+        <figcaption data-en="Annualized volatility in percent in 2020, plotted at the forecast date. Shaded: the S&amp;P 500 fall from its peak on 19 February to the low on 23 March. Four of the seven models for readability; all models and 2022 are in the research report and in the interactive chart above.">Annualisierte Volatilität in Prozent 2020, eingetragen beim Prognosedatum. Schattiert: der Fall des S&amp;P 500 vom Hoch am 19. Februar bis zum Tief am 23. März. Der Lesbarkeit halber vier der sieben Modelle; alle Modelle und 2022 zeigen der Research Report und der interaktive Chart oben.</figcaption>
       </figure>
     </section>
 

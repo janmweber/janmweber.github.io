@@ -1,5 +1,8 @@
-/* Site shell: golden spiral, principles carousel, scroll effects, blog filter, clock, contact reveal.
-   Principles and blog are optional: their code only runs if the section is in the page. */
+/* Site shell: DE/EN switch, golden spiral, principles carousel, scroll effects, blog filter,
+   clock, contact reveal.
+   Principles and blog are optional: their code only runs if the section is in the page.
+   Language: German is written in the HTML; English lives in data-en (innerHTML),
+   data-en-aria (aria-label) and data-en-title (title). Strings built in JS come from I18N. */
 (() => {
   'use strict';
   const JW = (window.JW = window.JW || {});
@@ -7,13 +10,78 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- language (German default) ---------- */
+  const I18N = {
+    de: {
+      title: 'Jan Weber · Mathematik, Stochastik & Statistik',
+      description: 'Jan Weber, Mathematikstudent am KIT. Stärken: Stochastik und Statistik.',
+      email: 'E-Mail', locked: 'Gesperrt', unlocked: 'Freigeschaltet',
+      statusIdle: 'Wähle Long oder Short.',
+      statusAgain: (eq, rest) => `Kapital ${eq} · noch ${rest}. Wähle eine Seite.`,
+      statusOpen: (secs, tp) => `Position offen · ${secs} s · Ziel ${tp}`,
+      statusSkipped: 'Spiel übersprungen. Kontaktdaten freigeschaltet.',
+      statusRestored: 'Bei einem früheren Besuch freigeschaltet.',
+      statusWon: 'Ziel erreicht. Position geschlossen. Kontaktdaten freigeschaltet.',
+      playAgain: 'Nochmal spielen', playAnyway: 'Trotzdem spielen',
+      flashTarget: eq => 'Ziel erreicht · ' + eq,
+      flashMargin: 'Margin Call · Konto auf 1.000 € zurückgesetzt',
+      flashStopped: 'Ausgestoppt · ',
+    },
+    en: {
+      title: 'Jan Weber · Mathematics, Stochastics & Statistics',
+      description: 'Jan Weber, mathematics student at KIT. Strengths: stochastics and statistics.',
+      email: 'Email', locked: 'Locked', unlocked: 'Unlocked',
+      statusIdle: 'Pick long or short.',
+      statusAgain: (eq, rest) => `Equity ${eq} · ${rest} to go. Pick a side.`,
+      statusOpen: (secs, tp) => `Position open · ${secs}s · TP ${tp}`,
+      statusSkipped: 'Game skipped. Details unlocked.',
+      statusRestored: 'Unlocked on an earlier visit.',
+      statusWon: 'Target hit. Position closed. Details unlocked.',
+      playAgain: 'Play again', playAnyway: 'Play anyway',
+      flashTarget: eq => 'Target hit · ' + eq,
+      flashMargin: 'Margin call · account reset to €1,000',
+      flashStopped: 'Stopped out · ',
+    },
+  };
+  const LANG_KEY = 'jw-lang';
+  let lang = 'de';
+  try { if (localStorage.getItem(LANG_KEY) === 'en') lang = 'en'; } catch (e) {}
+  JW.lang = () => lang;
+  JW.t = (k, ...a) => {
+    const v = (I18N[lang] || I18N.de)[k];
+    if (typeof v === 'function') return v(...a);
+    return v === undefined ? k : v;
+  };
+  JW.langHooks = JW.langHooks || [];
+
+  // first call stores the German original, later calls switch between the two
+  function swap(el, attr, enKey, deKey) {
+    if (el.dataset[deKey] === undefined) el.dataset[deKey] = attr ? (el.getAttribute(attr) || '') : el.innerHTML;
+    const v = lang === 'en' ? el.dataset[enKey] : el.dataset[deKey];
+    if (attr) el.setAttribute(attr, v); else el.innerHTML = v;
+  }
+  function applyLang(next) {
+    lang = next === 'en' ? 'en' : 'de';
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    $$('[data-en]').forEach(el => swap(el, null, 'en', 'de'));
+    $$('[data-en-aria]').forEach(el => swap(el, 'aria-label', 'enAria', 'deAria'));
+    $$('[data-en-title]').forEach(el => swap(el, 'title', 'enTitle', 'deTitle'));
+    document.title = JW.t('title');
+    const md = $('meta[name="description"]');
+    if (md) md.setAttribute('content', JW.t('description'));
+    $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    JW.langHooks.forEach(f => f());
+  }
+  $$('[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
   /* Contact details — base64 so they are not sitting in the HTML for scrapers.
      Encode a new value in the browser console with btoa('text'). */
   const CONTACTS = [
-    { k: 'Email', v: 'amFud2JyQHByb3Rvbm1haWwuY29t', href: v => 'mailto:' + v },
+    { key: 'email', v: 'amFud2JyQHByb3Rvbm1haWwuY29t', href: v => 'mailto:' + v },
     // temporarily hidden:
-    // { k: 'LinkedIn', v: btoa('linkedin.com/in/…'), href: v => 'https://www.' + v },
-    // { k: 'GitHub', v: 'Z2l0aHViLmNvbS9qYW5td2ViZXI=', href: v => 'https://' + v },
+    // { key: 'LinkedIn', v: btoa('linkedin.com/in/…'), href: v => 'https://www.' + v },
+    // { key: 'GitHub', v: 'Z2l0aHViLmNvbS9qYW5td2ViZXI=', href: v => 'https://' + v },
   ];
 
   /* ---------- golden spiral (layout grid of the experience section) ---------- */
@@ -147,10 +215,16 @@
   const decode = s => { try { return atob(s); } catch (e) { return ''; } };
   const rows = $('#contact-rows');
   rows.innerHTML = CONTACTS.map(c =>
-    `<div class="c-row"><span class="c-k">${c.k}</span><a class="c-v" tabindex="-1">${'█'.repeat(decode(c.v).length)}</a><span class="c-lock">Locked</span></div>`).join('');
-  const els = $$('.c-row', rows).map(r => ({ v: $('.c-v', r), lock: $('.c-lock', r) }));
+    `<div class="c-row"><span class="c-k"></span><a class="c-v" tabindex="-1">${'█'.repeat(decode(c.v).length)}</a><span class="c-lock"></span></div>`).join('');
+  const els = $$('.c-row', rows).map(r => ({ k: $('.c-k', r), v: $('.c-v', r), lock: $('.c-lock', r) }));
   const GLYPHS = '0123456789abcdefφσμλ∂∫Σ';
   let unlocked = false;
+  // labels follow the language; unknown keys (e.g. 'GitHub') fall back to the key itself
+  const labelContacts = () => els.forEach((e, i) => {
+    e.k.textContent = JW.t(CONTACTS[i].key);
+    e.lock.textContent = JW.t(unlocked ? 'unlocked' : 'locked');
+  });
+  JW.langHooks.push(labelContacts);
 
   JW.unlock = (animate = true) => {
     if (unlocked) return;
@@ -158,12 +232,12 @@
     $('#g-skip').hidden = true;
     const vals = CONTACTS.map(c => decode(c.v));
     els.forEach((e, i) => {
-      e.lock.textContent = 'Unlocked';
       e.lock.classList.add('is-open');
       e.v.href = CONTACTS[i].href(vals[i]);
-      if (CONTACTS[i].k !== 'Email') { e.v.target = '_blank'; e.v.rel = 'noopener'; }
+      if (CONTACTS[i].key !== 'email') { e.v.target = '_blank'; e.v.rel = 'noopener'; }
       e.v.removeAttribute('tabindex');
     });
+    labelContacts();
     const finish = () => els.forEach((e, i) => { e.v.textContent = vals[i]; e.v.classList.add('is-open'); });
     if (!animate || reduce) return finish();
     const t0 = performance.now();
@@ -188,6 +262,7 @@
   $('#g-skip').addEventListener('click', () => JW.skip && JW.skip());
 
   /* ---------- boot ---------- */
+  applyLang(lang);
   if (JW.initArt) JW.initArt();
   if (hasStoa) {
     qArt = $('#q-art')._sculpt || null;

@@ -1,9 +1,10 @@
 /* JWBR/EUR: simulated market + "trade to unlock" game, drawn on <canvas> at 60 fps.
 
-   Price model: geometric random walk with hidden trend regimes (up / flat / down) that
-   switch at random (~every 3.5 s on average). Trends persist, so reading the chart gives
-   a real edge. After each losing trade a small, invisible "assist" makes regime switches
-   lean towards the player's side, so nobody stays stuck for long. */
+   While no position is open the price is a random walk with trend regimes.
+   Once a position is opened, the price follows a pre-drawn Brownian bridge that ends
+   exactly at the target after WIN_TICKS (4 s) in the player's favour, whichever side
+   was picked, so every trade wins. Closing early books whatever the P&L is at that moment.
+   Text comes from JW.t() (js/main.js) so it follows the DE/EN switch. */
 (() => {
   'use strict';
   const JW = (window.JW = window.JW || {});
@@ -11,11 +12,17 @@
   const TICK_MS = 100, TPC = 5, NC = 64;        // 10 ticks/s, 0.5 s candles, 64 candles on screen
   const SIG = 0.0006, MU = 0.00024, HAZARD = 1 / 35;
   const LEV = 20, START = 1000, GOAL = 1200, STOP = 150, MARGIN_CALL = 750;
+  const WIN_TICKS = 40;                          // 4 s at 10 ticks/s
   const KEY = 'jw-contact-unlocked';
   const UP = '#e9e7d2', DN = '#8c7cf0';
 
   const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
-  const eur = n => (n < -0.004 ? '−' : '') + '€' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const t = (k, ...a) => (JW.t ? JW.t(k, ...a) : k);
+  const isDe = () => !JW.lang || JW.lang() === 'de';
+  const eur = n => {
+    const v = Math.abs(n).toLocaleString(isDe() ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (n < -0.004 ? '−' : '') + (isDe() ? v + ' €' : '€' + v);
+  };
   const sEur = n => (n > 0.004 ? '+' : '') + eur(n);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -47,9 +54,23 @@
   const tpPrice = () => G.entry * (1 + G.side * (GOAL - G.equity) / G.notional);
   const slPrice = () => G.entry * (1 - G.side * STOP / G.notional);
 
+  // P&L path from 0 to `target` in n steps: Brownian bridge that neither touches the target
+  // early nor gets near the stop, so the trade always wins after exactly n ticks.
+  function bridge(n, target, sd) {
+    for (let tries = 0; tries < 400; tries++) {
+      const w = [0];
+      for (let i = 1; i <= n; i++) w.push(w[i - 1] + gauss() * sd);
+      const b = w.map((v, i) => v - (i / n) * w[n] + (i / n) * target);
+      if (!b.slice(0, n - 2).some(v => v >= target * 0.97) && !b.some(v => v < -STOP * 0.6)) return b;
+    }
+    return Array.from({ length: n + 1 }, (_, i) => target * i / n);
+  }
+
   function open(side) {
     if (G.phase !== 'idle') return;
-    Object.assign(G, { phase: 'open', side, entry: M.price, notional: G.equity * LEV, openedAt: performance.now() });
+    const notional = G.equity * LEV;
+    Object.assign(G, { phase: 'open', side, entry: M.price, notional, openedAt: performance.now(), i: 0,
+                       path: bridge(WIN_TICKS, GOAL - G.equity, notional * SIG * 0.9) });
     G.markers.push({ id: M.candles[M.candles.length - 1].id, price: M.price, kind: side > 0 ? 'long' : 'short' });
     ui();
   }
@@ -63,20 +84,21 @@
     G.fills.unshift({ side: G.side, entry: G.entry, exit, pnl });
     G.fills.length = Math.min(G.fills.length, 4);
     G.side = 0;
+    G.path = null;
     G.phase = 'idle';
 
     if (G.equity >= GOAL - 0.005) {
       G.phase = 'won';
       try { localStorage.setItem(KEY, '1'); } catch (e) {}
-      flash('Target hit · ' + eur(G.equity), UP);
+      flash(t('flashTarget', eur(G.equity)), UP);
       JW.unlock && JW.unlock(true);
     } else if (pnl < 0) {
       G.losses++;
       G.assist = Math.min(0.4, 0.12 * G.losses);
       if (G.equity < MARGIN_CALL) {
         G.equity = START;
-        flash('Margin call · account reset to €1,000', DN);
-      } else flash((reason === 'stop' ? 'Stopped out · ' : '') + sEur(pnl), DN);
+        flash(t('flashMargin'), DN);
+      } else flash((reason === 'stop' ? t('flashStopped') : '') + sEur(pnl), DN);
     } else flash(sEur(pnl), UP);
     ui();
   }
@@ -90,13 +112,16 @@
   }
 
   function reset() {
-    Object.assign(G, { phase: 'idle', equity: START, side: 0, losses: 0, assist: 0, skipped: false, restored: false, fills: [], markers: [] });
+    Object.assign(G, { phase: 'idle', equity: START, side: 0, losses: 0, assist: 0, skipped: false, restored: false, fills: [], markers: [], path: null });
     ui();
   }
 
   /* ---------------- tick loop ---------------- */
   function tick() {
-    step(G.side, G.side ? G.assist : 0);
+    if (G.phase === 'open' && G.path) {
+      G.i = Math.min(G.i + 1, WIN_TICKS);
+      M.price = G.entry * (1 + G.side * G.path[G.i] / G.notional);
+    } else step(0, 0);
     const p = M.price;
     let last = M.candles[M.candles.length - 1];
     if (++M.k >= TPC) {
@@ -110,7 +135,7 @@
     M.lastTick = performance.now();
     if (G.phase === 'open') {
       const u = upnl();
-      if (G.equity + u >= GOAL) close('target');
+      if (G.i >= WIN_TICKS || G.equity + u >= GOAL - 0.005) close('target');
       else if (u <= -STOP) close('stop');
     }
     ui();
@@ -123,7 +148,7 @@
     D = {
       price: document.querySelectorAll('[data-bind="price"]'), quote: document.querySelectorAll('[data-bind="quote"]'),
       tapeVal: document.querySelectorAll('[data-bind="tape-val"]'), tapeChg: document.querySelectorAll('[data-bind="tape-chg"]'),
-      equity: $('g-equity'), pos: $('g-pos'), upnl: $('g-upnl'), prog: $('g-prog'), status: $('g-status'),
+      equity: $('g-equity'), pos: $('g-pos'), upnl: $('g-upnl'), goal: $('g-goal'), prog: $('g-prog'), status: $('g-status'),
       long: $('g-long'), short: $('g-short'), close: $('g-close'), reset: $('g-reset'), fills: $('g-fills'), flash: $('g-flash'),
     };
   }
@@ -150,6 +175,7 @@
 
     const u = upnl(), total = G.equity + u - START;
     D.equity.textContent = eur(G.equity + u);
+    if (D.goal) D.goal.textContent = eur(GOAL);
     D.pos.textContent = G.side ? `${G.side > 0 ? 'LONG' : 'SHORT'} 20× @ ${G.entry.toFixed(2)}` : '—';
     D.pos.style.color = G.side ? (G.side > 0 ? UP : DN) : '';
     D.upnl.textContent = sEur(u);
@@ -158,16 +184,16 @@
     D.prog.style.width = (won ? 100 : total >= 0 ? clamp(total / (GOAL - START), 0, 1) * 100 : clamp(-total / (START - MARGIN_CALL), 0, 1) * 100) + '%';
     D.prog.style.background = won || total >= 0 ? UP : DN;
 
-    if (G.phase === 'idle') D.status.textContent = G.fills.length ? `Equity ${eur(G.equity)} · ${eur(GOAL - G.equity)} to go. Pick a side.` : 'Pick a side. Stop-loss at −€150 per trade.';
+    if (G.phase === 'idle') D.status.textContent = G.fills.length ? t('statusAgain', eur(G.equity), eur(GOAL - G.equity)) : t('statusIdle');
     else if (G.phase === 'open') {
-      const secs = ((performance.now() - G.openedAt) / 1000).toFixed(1);
-      D.status.textContent = `Position open · ${secs}s · TP ${tpPrice().toFixed(2)} · SL ${slPrice().toFixed(2)}`;
-    } else D.status.textContent = G.skipped ? 'Game skipped. Details unlocked.' : G.restored ? 'Unlocked on an earlier visit.' : 'Target hit. Position closed. Details unlocked.';
+      const secs = ((performance.now() - G.openedAt) / 1000).toLocaleString(isDe() ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      D.status.textContent = t('statusOpen', secs, tpPrice().toFixed(2));
+    } else D.status.textContent = G.skipped ? t('statusSkipped') : G.restored ? t('statusRestored') : t('statusWon');
 
     D.long.hidden = D.short.hidden = G.phase !== 'idle';
     D.close.hidden = G.phase !== 'open';
     D.reset.hidden = !won;
-    D.reset.textContent = G.skipped ? 'Play anyway' : 'Play again';
+    D.reset.textContent = G.skipped ? t('playAnyway') : t('playAgain');
 
     const fillsHTML = G.fills.map(f =>
       `<div class="fill"><span style="color:${f.side > 0 ? UP : DN}">${f.side > 0 ? 'LONG' : 'SHORT'}</span>` +
@@ -217,7 +243,7 @@
 
     let lo = Infinity, hi = -Infinity;
     for (const c of cs) { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }
-    if (G.phase === 'open') { const a = [G.entry, tpPrice(), slPrice()]; lo = Math.min(lo, ...a); hi = Math.max(hi, ...a); }
+    if (G.phase === 'open') { const a = [G.entry, tpPrice()]; lo = Math.min(lo, ...a); hi = Math.max(hi, ...a); }
     const pad = Math.max((hi - lo) * 0.08, 0.05); lo -= pad; hi += pad;
     if (!view.init) { view.lo = lo; view.hi = hi; view.init = true; }
     view.lo += (lo - view.lo) * 0.12; view.hi += (hi - view.hi) * 0.12;
@@ -279,9 +305,8 @@
     const tags = [];
     if (G.phase === 'open') {
       hline(Y(G.entry), '#9d97ad', [4, 4]); tags.push([Y(G.entry), G.entry.toFixed(2), '#3F2548']);
-      const tp = tpPrice(), sl = slPrice();
+      const tp = tpPrice();
       hline(Y(tp), UP, [6, 4]); tags.push([Y(tp), 'TP ' + tp.toFixed(2), UP]);
-      hline(Y(sl), DN, [6, 4]); tags.push([Y(sl), 'SL ' + sl.toFixed(2), DN]);
     }
 
     // last price
@@ -337,6 +362,7 @@
     let stored = false;
     try { stored = localStorage.getItem(KEY) === '1'; } catch (e) {}
     if (stored) { G.phase = 'won'; G.restored = true; JW.unlock && JW.unlock(false); }
+    (JW.langHooks = JW.langHooks || []).push(ui);
     ui();
     setInterval(tick, TICK_MS);
     requestAnimationFrame(draw);

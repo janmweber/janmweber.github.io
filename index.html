@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jan Weber · Mathematics, Stochastics & Statistics</title>
-<meta name="description" content="Jan Weber — mathematics student at KIT. Strengths: stochastics and statistics.">
+<title>Jan Weber · Mathematik, Stochastik &amp; Statistik</title>
+<meta name="description" content="Jan Weber, Mathematikstudent am KIT. Stärken: Stochastik und Statistik.">
 <meta name="theme-color" content="#1b1a19">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,38 +12,40 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-</svg>
+<!-- Languages: German is the page text; English sits in data-en / data-en-aria / data-en-title and is swapped in by js/main.js. -->
 
 <!-- ============ TOP BAR (poster style) ============ -->
 <header class="bar wrap">
   <a class="pill" href="#top">Jan Weber</a>
   <span class="bar-line" aria-hidden="true"></span>
-  <nav class="bar-links" aria-label="Main">
-    <a class="pill" href="#work">Work</a>
-    <a class="pill" href="#contact">Contact</a>
+  <nav class="bar-links" aria-label="Navigation" data-en-aria="Main">
+    <a class="pill" href="#work" data-en="Work">Projekte</a>
+    <a class="pill" href="#contact" data-en="Contact">Kontakt</a>
   </nav>
+  <div class="lang" role="group" aria-label="Sprache" data-en-aria="Language">
+    <button class="pill pill-lang" data-lang="de" lang="de" aria-pressed="true">DE</button>
+    <button class="pill pill-lang" data-lang="en" lang="en" aria-pressed="false">EN</button>
+  </div>
 </header>
 
 <!-- vertical section index (Epictetus style) -->
-<nav class="index" aria-label="Sections">
-  <a href="#about" data-spy="about">About</a>
-  <a href="#work" data-spy="work">Work</a>
+<nav class="index" aria-label="Abschnitte" data-en-aria="Sections">
+  <a href="#about" data-spy="about" data-en="About">Über mich</a>
+  <a href="#work" data-spy="work" data-en="Work">Projekte</a>
   <a href="#skills" data-spy="skills">Skills</a>
-  <a href="#contact" data-spy="contact">Contact</a>
+  <a href="#contact" data-spy="contact" data-en="Contact">Kontakt</a>
 </nav>
 
 <main>
 
   <!-- ============ HERO ============ -->
   <section class="hero wrap" id="top">
-    <canvas class="hero-art" data-portrait="images/jan.png" role="img" aria-label="Jan Weber at a desk, head in hand, working through a problem"></canvas>
+    <canvas class="hero-art" data-portrait="images/jan.png" role="img" aria-label="Jan Weber am Schreibtisch, den Kopf in die Hand gestützt, mitten in einem Problem" data-en-aria="Jan Weber at a desk, head in hand, working through a problem"></canvas>
     <h1 class="title"><span class="tl tl-1">Jan</span><span class="tl tl-2">Weber</span></h1>
     <div class="hero-foot">
-      <p class="cap hero-lede"><span class="live-dot"></span>Open to offers<br>Math student at KIT. My strengths are stochastics and statistics.</p>
+      <p class="cap hero-lede"><span class="live-dot"></span><span data-en="Open to offers">Offen für Angebote</span><br><span data-en="Math student at KIT. My strengths are stochastics and statistics.">Mathematikstudent am KIT. Meine Stärken sind Stochastik und Statistik.</span></p>
       <div class="hero-right">
-        <a class="pill pill-wide" href="#contact">Get in touch</a>
+        <a class="pill pill-wide" href="#contact" data-en="Get in touch">Kontakt aufnehmen</a>
       </div>
     </div>
   </section>
@@ -51,94 +53,78 @@
   <!-- ============ STATEMENT (poster middle) ============ -->
   <section class="statement wrap" id="about">
     <h2 class="stagger rv">
-      <span>I’m Jan,</span>
-      <span class="s-2">maths student at KIT.</span>
-      <span class="s-3">I’m into stochastics</span>
-      <span class="s-4">&amp; statistics.</span>
+      <span data-en="I’m Jan,">Ich bin Jan,</span>
+      <span class="s-2" data-en="maths student at KIT.">Mathestudent am KIT.</span>
+      <span class="s-3" data-en="I’m into stochastics">Mein Fokus:</span>
+      <span class="s-4" data-en="&amp; statistics.">Stochastik &amp; Statistik.</span>
     </h2>
     <div class="statement-grid">
       <div class="statement-text rv">
-        <p>I study mathematics at the Karlsruhe Institute of Technology.</p>
-        <p>The topics I care about most are probability, stochastic processes and statistics, especially where they meet real data.</p>
+        <p data-en="I study mathematics at the Karlsruhe Institute of Technology.">Ich studiere Mathematik am Karlsruher Institut für Technologie.</p>
+        <p data-en="The topics I care about most are probability, stochastic processes and statistics, especially where they meet real data.">Am meisten interessieren mich Wahrscheinlichkeitstheorie, stochastische Prozesse und Statistik, vor allem dort, wo sie auf echte Daten treffen.</p>
       </div>
     </div>
   </section>
 
   <!-- ============ GOLDEN SPIRAL: experience ============ -->
-  <section class="golden-wrap wrap" aria-label="Experience and education">
+  <section class="golden-wrap wrap" aria-label="Erfahrung und Studium" data-en-aria="Experience and education">
     <div class="golden" id="golden">
       <svg class="golden-svg" viewBox="0 0 1.618034 1" preserveAspectRatio="none" aria-hidden="true">
         <path class="g-squares" d=""/>
         <path class="g-spiral" d="" pathLength="1"/>
       </svg>
       <div class="g g-a">
-        <div class="cap dim">I · Experience</div>
+        <div class="cap dim" data-en="I · Experience">I · Erfahrung</div>
         <div class="exp">
           <div class="exp-item">
-            <h3>Baden Solutions</h3><div class="cap dim">Working student</div>
-            <p>Built software for clients in a small team.</p>
+            <h3>Baden Solutions</h3><div class="cap dim" data-en="Working student">Werkstudent</div>
+            <p data-en="Built software for clients in a small team.">Software für Kunden in einem kleinen Team entwickelt.</p>
           </div>
           <div class="exp-item">
-            <h3>KIT</h3><div class="cap dim">Tutor, Mathematics</div>
-            <p>Led weekly exercise sessions and graded homework.</p>
+            <h3>KIT</h3><div class="cap dim" data-en="Tutor, Mathematics">Tutor, Mathematik</div>
+            <p data-en="Led weekly exercise sessions and graded homework.">Wöchentliche Übungen geleitet und Hausaufgaben korrigiert.</p>
           </div>
         </div>
       </div>
       <div class="g g-b">
-        <div class="cap dim">II · Education</div>
-        <h3>Karlsruhe Institute of Technology</h3>
-        <p>B.Sc. Mathematics</p>
-        <p class="dim">Bachelor thesis in probability — in progress.</p>
+        <div class="cap dim" data-en="II · Education">II · Studium</div>
+        <h3 data-en="Karlsruhe Institute of Technology">Karlsruher Institut für Technologie</h3>
+        <p data-en="B.Sc. Mathematics">B.Sc. Mathematik</p>
+        <p class="dim" data-en="Bachelor thesis in probability — in progress.">Bachelorarbeit in Wahrscheinlichkeitstheorie, in Arbeit.</p>
       </div>
       <div class="g g-c">
-        <div class="cap dim">III · Strengths</div>
-        <p class="g-big">Stochastics &amp; statistics</p>
+        <div class="cap dim" data-en="III · Strengths">III · Stärken</div>
+        <p class="g-big" data-en="Stochastics &amp; statistics">Stochastik &amp; Statistik</p>
       </div>
       <div class="g g-d"><span class="phi">φ</span></div>
     </div>
   </section>
 
-  <!-- ============ WORK: collage ============ -->
+  <!-- ============ WORK ============ -->
   <section class="work wrap" id="work">
     <header class="sec-head rv">
-      <span class="cap dim">IV · Selected work</span>
-      <h2 class="h-display">Projects</h2>
+      <span class="cap dim" data-en="IV · Selected work">IV · Ausgewählte Arbeiten</span>
+      <h2 class="h-display" data-en="Projects">Projekte</h2>
     </header>
     <div class="collage">
-      <figure class="tile t-1 rv">
-        <canvas class="art" data-art="ridges" aria-hidden="true"></canvas>
-        <figcaption><span class="num">01</span><b>Volatility forecasting</b><span>Compared GARCH models with realised-volatility models on intraday data.</span><em>Python · time series</em></figcaption>
-      </figure>
-      <figure class="tile t-2 rv">
-        <canvas class="art" data-art="halftone" aria-hidden="true"></canvas>
-        <figcaption><span class="num">02</span><b>Factor research</b><span>Tested momentum and value signals on European stocks.</span><em>pandas · statistics</em></figcaption>
-      </figure>
-      <figure class="tile t-3 rv">
-        <canvas class="art" data-art="vol" aria-hidden="true"></canvas>
-        <figcaption><span class="num">03</span><b>Heston calibration</b><span>Fitted a stochastic-volatility model to option prices.</span><em>NumPy · SciPy</em></figcaption>
-      </figure>
-      <a class="tile tile-link t-4 rv" href="delta-hedge-replay/">
+      <a class="tile tile-link feature rv" href="delta-hedge-replay/">
         <canvas class="art art-sculpt" data-sculpt="hedge" data-color="#ddd6f2" data-speed="0.35" aria-hidden="true"></canvas>
-        <span class="tile-cap"><span class="num">04</span><b>Delta Hedge Replay</b><span>Interactive replay of a short call, delta-hedged versus unhedged, on the same simulated path. Adjust the hedge interval and transaction costs and watch the P&amp;L diverge.</span><em>JavaScript · Black–Scholes · <span class="live">Open the replay ↗</span></em></span>
+        <span class="tile-cap"><span class="num">01</span><b>Delta Hedge Replay</b><span data-en="Interactive replay of a short call, delta-hedged versus unhedged, on the same simulated path. Adjust the hedge interval and transaction costs and watch the P&amp;L diverge.">Interaktives Replay eines Short Calls, delta-gehedgt gegen ungesichert, auf demselben simulierten Kurspfad. Hedge-Intervall und Transaktionskosten einstellen und zusehen, wie das P&amp;L auseinanderläuft.</span><em>JavaScript · Black–Scholes · <span class="live" data-en="Open the replay ↗">Replay öffnen ↗</span></em></span>
       </a>
-      <figure class="tile t-5 rv">
-        <canvas class="art" data-art="paths" aria-hidden="true"></canvas>
-        <figcaption><span class="num">05</span><b>Bachelor thesis</b><span>Coming soon.</span><em>probability · pending</em></figcaption>
-      </figure>
     </div>
   </section>
 
-  <!-- ============ SKILLS: info cards ============ -->
+  <!-- ============ SKILLS ============ -->
   <section class="skills wrap" id="skills">
     <header class="sec-head rv">
-      <span class="cap dim">V · Toolkit</span>
-      <h2 class="h-display">Skills &amp; tools</h2>
+      <span class="cap dim" data-en="V · Toolkit">V · Werkzeuge</span>
+      <h2 class="h-display">Skills &amp; Tools</h2>
     </header>
     <div class="skill-list">
       <div class="skill-row rv">
         <span class="skill-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg></span>
-        <span class="skill-k">Math</span>
-        <span class="skill-v">Probability · Stochastic processes · Statistics · Optimisation</span>
+        <span class="skill-k" data-en="Math">Mathe</span>
+        <span class="skill-v" data-en="Probability · Stochastic processes · Statistics · Optimisation">Wahrscheinlichkeit · Stochastische Prozesse · Statistik · Optimierung</span>
       </div>
       <div class="skill-row rv">
         <span class="skill-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
@@ -147,13 +133,13 @@
       </div>
       <div class="skill-row rv">
         <span class="skill-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg></span>
-        <span class="skill-k">Data</span>
+        <span class="skill-k" data-en="Data">Daten</span>
         <span class="skill-v">pandas · NumPy · scikit-learn · PyTorch</span>
       </div>
       <div class="skill-row rv">
         <span class="skill-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span>
-        <span class="skill-k">Languages</span>
-        <span class="skill-v">German · English</span>
+        <span class="skill-k" data-en="Languages">Sprachen</span>
+        <span class="skill-v" data-en="German · English">Deutsch · Englisch</span>
       </div>
     </div>
   </section>
@@ -161,45 +147,45 @@
   <!-- ============ CONTACT: trade to unlock ============ -->
   <section class="contact wrap" id="contact">
     <h2 class="stagger rv">
-      <span>Trade to</span>
-      <span class="s-2">unlock my</span>
-      <span class="s-3">contact details</span>
+      <span data-en="Trade to">Trade dich</span>
+      <span class="s-2" data-en="unlock my">zu meinen</span>
+      <span class="s-3" data-en="contact details">Kontaktdaten</span>
     </h2>
-    <p class="contact-sub">You have €1,000 at 20× leverage. Grow it to €1,200.</p>
+    <p class="contact-sub" data-en="You have €1,000 at 20× leverage. Grow it to €1,200.">Du hast 1.000 € mit 20-fachem Hebel. Mach daraus 1.200 €.</p>
 
     <div class="term" id="game">
       <div class="term-top">
         <div class="term-sym"><span class="cap">JWBR / EUR</span><span class="px" data-bind="price">100.00</span></div>
         <div class="stats">
-          <div><span class="cap dim">Equity</span><span id="g-equity">€1,000.00</span></div>
+          <div><span class="cap dim" data-en="Equity">Kapital</span><span id="g-equity">1.000,00 €</span></div>
           <div><span class="cap dim">Position</span><span id="g-pos">—</span></div>
-          <div><span class="cap dim">Unrealised</span><span id="g-upnl">€0.00</span></div>
-          <div><span class="cap dim">Goal</span><span>€1,200.00</span></div>
+          <div><span class="cap dim" data-en="Unrealised">Unrealisiert</span><span id="g-upnl">0,00 €</span></div>
+          <div><span class="cap dim" data-en="Goal">Ziel</span><span id="g-goal">1.200,00 €</span></div>
         </div>
       </div>
       <div class="chart-wrap">
-        <canvas id="chart" aria-label="Live candlestick chart of JWBR/EUR" role="img"></canvas>
+        <canvas id="chart" role="img" aria-label="Live-Kerzenchart von JWBR/EUR" data-en-aria="Live candlestick chart of JWBR/EUR"></canvas>
         <div class="flash" id="g-flash" aria-live="polite"></div>
       </div>
       <div class="prog"><div class="prog-fill" id="g-prog"></div></div>
       <div class="term-bottom">
         <div class="status-col">
-          <span class="status" id="g-status">Pick a side. Stop-loss at −€150 per trade.</span>
-          <span class="keys">Keys: <kbd>L</kbd> long · <kbd>S</kbd> short · <kbd>X</kbd> close</span>
+          <span class="status" id="g-status">Wähle Long oder Short.</span>
+          <span class="keys" data-en="Keys: <kbd>L</kbd> long · <kbd>S</kbd> short · <kbd>X</kbd> close">Tasten: <kbd>L</kbd> Long · <kbd>S</kbd> Short · <kbd>X</kbd> schließen</span>
         </div>
         <div class="btns">
-          <button class="pill pill-wide pill-ghost" id="g-skip" title="Reveal the contact details without playing">Skip — I’m a recruiter</button>
+          <button class="pill pill-wide pill-ghost" id="g-skip" title="Kontaktdaten ohne Spiel anzeigen" data-en-title="Reveal the contact details without playing" data-en="Skip — I’m a recruiter">Überspringen – ich bin Recruiter</button>
           <button class="pill pill-wide pill-long" id="g-long">Long ↑</button>
           <button class="pill pill-wide pill-short" id="g-short">Short ↓</button>
-          <button class="pill pill-wide" id="g-close" hidden>Close ×</button>
-          <button class="pill pill-wide pill-ghost" id="g-reset" hidden>Play again</button>
+          <button class="pill pill-wide" id="g-close" hidden data-en="Close ×">Schließen ×</button>
+          <button class="pill pill-wide pill-ghost" id="g-reset" hidden>Nochmal spielen</button>
         </div>
       </div>
       <div class="fills" id="g-fills" hidden></div>
     </div>
 
     <div class="cards cards-contact">
-      <div class="contacts-head"><span class="cap dim">Contact details</span></div>
+      <div class="contacts-head"><span class="cap dim" data-en="Contact details">Kontaktdaten</span></div>
       <div id="contact-rows" class="contact-rows"></div>
     </div>
   </section>
@@ -211,14 +197,14 @@
   <div class="wrap">
     <p class="title title-foot" aria-hidden="true"><span class="tl tl-1">Jan</span><span class="tl tl-2">Weber</span></p>
     <div class="foot-meta">
-      <p class="cap dim"><span class="live-dot"></span>Open to offers · Stochastics &amp; statistics<br>JWBR <span data-bind="quote">100.00</span></p>
-      <p class="cap dim foot-r">Karlsruhe, Germany<br>KIT · Mathematics<br><span id="clock">--:--:--</span></p>
+      <p class="cap dim"><span class="live-dot"></span><span data-en="Open to offers · Stochastics &amp; statistics">Offen für Angebote · Stochastik &amp; Statistik</span><br>JWBR <span data-bind="quote">100.00</span></p>
+      <p class="cap dim foot-r"><span data-en="Karlsruhe, Germany">Karlsruhe, Deutschland</span><br><span data-en="KIT · Mathematics">KIT · Mathematik</span><br><span id="clock">--:--:--</span></p>
     </div>
     <div class="bar bar-foot">
-      <a class="pill" href="#top">Back to top</a>
+      <a class="pill" href="#top" data-en="Back to top">Nach oben</a>
       <span class="bar-line" aria-hidden="true"></span>
-      <a class="pill" href="#work">Work</a>
-      <a class="pill" href="#contact">Contact</a>
+      <a class="pill" href="#work" data-en="Work">Projekte</a>
+      <a class="pill" href="#contact" data-en="Contact">Kontakt</a>
     </div>
   </div>
 </footer>

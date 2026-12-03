@@ -185,3 +185,15 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border-radius
   a, button { transition: none; }
   .buttons button:active { transform: none; }
 }
+
+/* DE/EN switch (same look as on janmweber.com) */
+.lang { display: flex; }
+.lang-tab { min-width: 34px; padding-inline: 9px; background: transparent; color: var(--muted); border-color: var(--border); cursor: pointer; font-family: var(--sans); }
+.lang-tab + .lang-tab { border-left: 0; }
+.lang-tab:hover { background: transparent; color: var(--ink); border-color: var(--ink); }
+.lang-tab[aria-pressed="true"] { background: var(--ink); color: var(--indigo); border-color: var(--ink); }
+@media (max-width: 420px) {
+  .header-inner { gap: 5px; }
+  .nav-tab { padding-inline: 7px; letter-spacing: .08em; }
+  .lang-tab { min-width: 28px; }
+}

@@ -14,8 +14,45 @@ const palette = Object.fromEntries(
     .map((name) => [name, css.getPropertyValue("--" + name).trim()]),
 );
 
-const euros = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
-const signedEuros = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", signDisplay: "exceptZero" });
+// Text and number formats follow the DE/EN switch in i18n.js (German by default).
+const lang = () => (typeof RI18N !== "undefined" ? RI18N.lang() : "de");
+const TEXT = {
+  de: {
+    day: (d) => "Tag " + d,
+    dayOf: (d, n) => "Tag " + d + " von " + n,
+    pnlExpiry: "P&L am Verfall",
+    pnlReplay: "P&L im Replay",
+    pause: "Pausieren",
+    resume: "Fortsetzen",
+    start: "Replay starten",
+    days: (n) => (n === 1 ? "1 Tag" : n + " Tage"),
+    tradingDays: (n) => n + (n === 1 ? " Handelstag" : " Handelstage"),
+    basisPoints: (n) => n + (n === 1 ? " Basispunkt" : " Basispunkte"),
+  },
+  en: {
+    day: (d) => "Day " + d,
+    dayOf: (d, n) => "Day " + d + " of " + n,
+    pnlExpiry: "P&L at expiry",
+    pnlReplay: "P&L in the replay",
+    pause: "Pause",
+    resume: "Resume",
+    start: "Start replay",
+    days: (n) => (n === 1 ? "1 day" : n + " days"),
+    tradingDays: (n) => n + (n === 1 ? " trading day" : " trading days"),
+    basisPoints: (n) => n + (n === 1 ? " basis point" : " basis points"),
+  },
+};
+const tr = (key, ...args) => {
+  const value = TEXT[lang()][key];
+  return typeof value === "function" ? value(...args) : value;
+};
+let euros, signedEuros;
+function makeFormatters() {
+  const locale = lang() === "en" ? "en-IE" : "de-DE";
+  euros = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" });
+  signedEuros = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", signDisplay: "exceptZero" });
+}
+makeFormatters();
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const MS_PER_DAY = 145;
 const PRICE_SCALE = { low: 94, high: 118, step: 6 };
@@ -85,7 +122,7 @@ function drawChart(canvas, scale, showPrice, end) {
   const spacing = width < 460 ? 20 : 10;
   for (let i = 0; i <= DAYS; i += spacing) {
     rule(x(i), bottom, x(i), bottom + 4, palette.grid);
-    ctx.fillText(i === 0 ? "Tag 0" : i.toString(), x(i), bottom + 8);
+    ctx.fillText(i === 0 ? tr("day", 0) : i.toString(), x(i), bottom + 8);
   }
 
   function trace(key) {
@@ -183,11 +220,11 @@ function render(timestamp) {
 
   const inspected = series[hoverDay ?? day];
   if (inspected !== displayedPoint) {
-    const inspectedDay = "Tag " + inspected.day;
+    const inspectedDay = tr("day", inspected.day);
     byId("spot-day").textContent = inspectedDay;
     byId("spot-value").textContent = euros.format(inspected.spot);
     byId("result-day").textContent = inspectedDay;
-    byId("results-title").textContent = inspected.day === DAYS ? "P&L am Verfall" : "P&L im Replay";
+    byId("results-title").textContent = inspected.day === DAYS ? tr("pnlExpiry") : tr("pnlReplay");
     byId("hedged-value").textContent = signedEuros.format(inspected.hedged);
     byId("unhedged-value").textContent = signedEuros.format(inspected.unhedged);
     byId("fees-value").textContent = euros.format(inspected.fees);
@@ -195,7 +232,7 @@ function render(timestamp) {
   }
   if (day !== displayedDay) {
     byId("timeline-value").textContent = day + " / " + DAYS;
-    timeline.setAttribute("aria-valuetext", "Tag " + day + " von " + DAYS);
+    timeline.setAttribute("aria-valuetext", tr("dayOf", day, DAYS));
     displayedDay = day;
   }
   if (Number(timeline.value) !== day) timeline.value = day;
@@ -203,7 +240,7 @@ function render(timestamp) {
   timeline.classList.toggle("between-days", end !== day);
 
   const playing = playbackStart !== null;
-  const label = playing ? "Pausieren" : position > 0 && position < DAYS ? "Fortsetzen" : "Replay starten";
+  const label = playing ? tr("pause") : position > 0 && position < DAYS ? tr("resume") : tr("start");
   const playLabel = byId("play-label");
   if (playLabel.textContent !== label) playLabel.textContent = label;
   byId("play-icon").classList.toggle("is-playing", playing);
@@ -217,11 +254,10 @@ function scheduleRender() {
 function recalculate() {
   const days = Number(interval.value);
   const bps = Number(cost.value);
-  const dayLabel = days === 1 ? "1 Tag" : days + " Tage";
-  byId("interval-value").textContent = dayLabel;
+  byId("interval-value").textContent = tr("days", days);
   byId("cost-value").textContent = bps + " bp";
-  syncRange(interval, days + (days === 1 ? " Handelstag" : " Handelstage"));
-  syncRange(cost, bps + (bps === 1 ? " Basispunkt" : " Basispunkte"));
+  syncRange(interval, tr("tradingDays", days));
+  syncRange(cost, tr("basisPoints", bps));
   series = simulate(days, bps);
   scheduleRender();
 }
@@ -275,5 +311,13 @@ for (const canvas of charts) {
 const observer = new ResizeObserver(scheduleRender);
 for (const canvas of charts) observer.observe(canvas);
 reducedMotion.addEventListener("change", scheduleRender);
+if (typeof RI18N !== "undefined") {
+  RI18N.onChange(() => {
+    makeFormatters();
+    displayedPoint = null;
+    displayedDay = null;
+    recalculate();
+  });
+}
 recalculate();
 document.fonts.ready.then(scheduleRender);

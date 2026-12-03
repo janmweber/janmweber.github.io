@@ -290,3 +290,9 @@ kbd{font-family:inherit;border:1px solid var(--faint);padding:0 4px;color:var(--
 .feature .tile-cap .num{font-size:24px}
 @media (max-width:820px){.feature{grid-template-columns:1fr}}
 @media (max-width:420px){.bar{gap:5px}.bar .pill{padding:0 7px;letter-spacing:.08em}.pill-lang{min-width:28px}}
+
+/* golden spiral stays clear of the lettering: a background-coloured outline around each glyph
+   blanks the line exactly where it would cross the text */
+.g h3,.g p,.g .cap{-webkit-text-stroke:.45em var(--bg);paint-order:stroke fill}
+.g .cap{-webkit-text-stroke-width:.7em}
+.g p:not(.g-big){-webkit-text-stroke-width:.6em}

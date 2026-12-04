@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1a19">
+  <meta name="description" content="Wie gut erklärt das Heston-Modell die Volatilitätsfläche von SPY-Optionen? Kalibrierung an 1.974 Quotes mit einem validierten COS-Pricer.">
+  <title>Heston Calibration · Jan Weber</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- German is the page text; English sits in data-en / data-en-aria / data-en-title (see i18n.js).
+       All numbers come from the last `heston report` run of the heston-calibration project;
+       data/heston.json is exported by scripts/export_heston.py. -->
+  <script defer src="i18n.js"></script>
+  <script defer src="heston.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="nav-tab" href="https://janmweber.com/#work">Jan Weber</a>
+      <span class="header-rule" aria-hidden="true"></span>
+      <nav class="header-nav" aria-label="Seitennavigation" data-en-aria="Page navigation">
+        <a class="nav-tab" href="#ergebnisse" data-en="Results">Ergebnisse</a>
+        <a class="nav-tab" href="#smiles">Smiles</a>
+        <a class="nav-tab" href="#methodik" data-en="Method">Methodik</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Sprache" data-en-aria="Language">
+        <button class="nav-tab lang-tab" type="button" data-lang="de" lang="de" aria-pressed="true">DE</button>
+        <button class="nav-tab lang-tab" type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow" data-en="03 · SPY options, stochastic volatility">03 · SPY-Optionen, stochastische Volatilität</p>
+      <h1 id="title"><span>Heston</span> <span>Calibration</span></h1>
+      <p class="question" data-en="How well does a stochastic volatility model explain the volatility surface of SPY options?">Wie gut erklärt ein stochastisches Volatilitätsmodell die Volatilitätsfläche von SPY-Optionen?</p>
+      <p class="intro" data-en="The project calibrates the Heston model to 1,974 SPY option quotes across 19 expiries from two weeks to 1.5 years (snapshot of 3 December 2026). Prices come from a semi-analytical COS pricer that was first checked against published reference values, the Black–Scholes limit and a Monte Carlo simulation.">Das Projekt kalibriert das Heston-Modell an 1.974 SPY-Optionsquotes über 19 Laufzeiten von zwei Wochen bis 1,5 Jahren (Snapshot vom 3. Dezember 2026). Die Preise kommen aus einem semi-analytischen COS-Pricer, der vorher gegen veröffentlichte Referenzwerte, den Black-Scholes-Grenzfall und eine Monte-Carlo-Simulation geprüft wurde.</p>
+    </section>
+
+    <!-- ============ KEY RESULTS ============ -->
+    <section class="results-grid" id="ergebnisse" aria-labelledby="results-title">
+      <h2 class="sr-only" id="results-title" data-en="Key results">Zentrale Ergebnisse</h2>
+      <article class="panel stat">
+        <p class="stat-k" data-en="Whole surface">Ganze Fläche</p>
+        <p class="stat-v" data-en="0.69">0,69</p>
+        <p class="stat-t" data-en="vol points implied-volatility RMSE (weighted per expiry; 0.74 unweighted, largest single miss 7.3).">Vol-Punkte IV-RMSE (je Laufzeit gewichtet; ungewichtet 0,74, größter Einzelfehler 7,3).</p>
+      </article>
+      <article class="panel stat">
+        <p class="stat-k" data-en="Short expiries">Kurze Laufzeiten</p>
+        <p class="stat-v" data-en="1.71">1,71</p>
+        <p class="stat-t" data-en="vol points RMSE at two weeks, against 0.1 to 0.6 beyond four months. The steep short-dated skew is out of the model’s reach.">Vol-Punkte RMSE bei zwei Wochen, gegenüber 0,1 bis 0,6 jenseits von vier Monaten. Den steilen kurzfristigen Skew erreicht das Modell nicht.</p>
+      </article>
+      <article class="panel stat">
+        <p class="stat-k" data-en="Identification">Identifikation</p>
+        <p class="stat-v">0,99</p>
+        <p class="stat-t" data-en="correlation between the estimates of κ = 13 and ξ = 2.6: on this surface the two parameters can barely be told apart.">Korrelation der Schätzer von κ = 13 und ξ = 2,6: Auf dieser Fläche sind die beiden Parameter kaum zu trennen.</p>
+      </article>
+      <p class="takeaway" data-en="Heston captures skew and term structure roughly, but not the short end. To get close it needs extreme parameters that are a compromise across the surface rather than a statement about how SPY variance behaves.">Heston trifft Skew und Laufzeitstruktur grob, aber nicht das kurze Ende. Um nah heranzukommen, braucht es extreme Parameter, die eher ein Kompromiss über die Fläche sind als eine Aussage darüber, wie sich die SPY-Varianz verhält.</p>
+    </section>
+
+    <!-- ============ INTERACTIVE SMILES ============ -->
+    <section class="chart-section" id="smiles" aria-labelledby="smiles-title">
+      <div class="sec-head">
+        <p class="eyebrow" data-en="Interactive">Interaktiv</p>
+        <h2 class="h-section" id="smiles-title" data-en="Market versus model">Markt gegen Modell</h2>
+      </div>
+      <div class="panel chart-card">
+        <div class="controls-row">
+          <label class="select-wrap"><span class="seg-k" data-en="Expiry">Laufzeit</span><select id="expiry"></select></label>
+          <div class="seg" role="group" aria-label="Laufzeit wechseln" data-en-aria="Step through expiries">
+            <button type="button" id="prev" aria-label="Kürzere Laufzeit" data-en-aria="Shorter expiry">←</button>
+            <button type="button" id="next" aria-label="Längere Laufzeit" data-en-aria="Longer expiry">→</button>
+          </div>
+        </div>
+        <div class="smile-meta" id="smile-meta"></div>
+        <div class="smile-legend">
+          <span><i class="dot-m"></i><span data-en="Market, put">Markt, Put</span></span>
+          <span><i class="dot-c"></i><span data-en="Market, call">Markt, Call</span></span>
+          <span><i class="sw" style="--c:#e07a8f"></i><span data-en="Heston, calibrated">Heston, kalibriert</span></span>
+        </div>
+        <div class="svgbox" id="smile" role="img" aria-label="Implizite Volatilität über Moneyness für die gewählte Laufzeit: Marktquotes und Heston-Modell" data-en-aria="Implied volatility against moneyness for the selected expiry: market quotes and the Heston model"></div>
+        <div class="tip" id="tip" hidden></div>
+        <p class="chart-note" data-en="Implied volatility in percent against K/F, the strike divided by the forward of that expiry. Only out-of-the-money options are used: puts left of the forward, calls right of it. One parameter set for all 19 expiries.">Implizite Volatilität in Prozent über K/F, dem Strike geteilt durch den Forward der Laufzeit. Verwendet werden nur Optionen aus dem Geld: links vom Forward Puts, rechts Calls. Ein Parametersatz für alle 19 Laufzeiten.</p>
+        <p class="chart-error" id="data-error" hidden></p>
+      </div>
+    </section>
+
+    <!-- ============ ERROR MAP ============ -->
+    <section class="compare" aria-labelledby="map-title">
+      <div class="sec-head">
+        <p class="eyebrow" data-en="Fit error">Fehlerbild</p>
+        <h2 class="h-section" id="map-title" data-en="Where the model misses">Wo das Modell danebenliegt</h2>
+      </div>
+      <p class="lead" data-en="Model minus market implied volatility in vol points, averaged per expiry and moneyness band. The pattern is systematic: at the shortest expiries the market’s put wing is steeper than the model’s, the model lies above the market between 0.875 and 0.95 and below it just above the forward. At the long end the model skew is too flat.">Implizite Volatilität des Modells minus Markt in Vol-Punkten, gemittelt je Laufzeit und Moneyness-Bereich. Das Muster ist systematisch: Bei den kürzesten Laufzeiten ist der Put-Flügel des Markts steiler als der des Modells, zwischen 0,875 und 0,95 liegt das Modell darüber, knapp über dem Forward darunter. Am langen Ende ist der Modell-Skew zu flach.</p>
+      <figure class="figure panel fig-dark">
+        <div class="svgbox" id="heatmap" role="img" aria-label="Heatmap des Fehlers Modell minus Markt nach Laufzeit und Moneyness" data-en-aria="Heatmap of model minus market error by expiry and moneyness"></div>
+        <figcaption data-en="Each cell averages the quotes in a 0.025-wide band of K/F. Empty cells have no quote after filtering. Colours saturate at ±2 vol points.">Jede Zelle mittelt die Quotes in einem 0,025 breiten Band von K/F. Leere Zellen haben nach dem Filtern keine Quote. Die Farben sättigen bei ±2 Vol-Punkten.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ PARAMETERS ============ -->
+    <section class="compare" aria-labelledby="params-title">
+      <div class="sec-head">
+        <p class="eyebrow" data-en="Fitted parameters">Kalibrierte Parameter</p>
+        <h2 class="h-section" id="params-title" data-en="Five numbers, read with care">Fünf Zahlen, mit Vorsicht gelesen</h2>
+      </div>
+      <div class="table-wrap panel">
+        <table class="rel-table params" id="params">
+          <thead><tr><th scope="col" data-en="Parameter">Parameter</th><th scope="col" data-en="Value">Wert</th><th scope="col">s.e.</th><th scope="col" data-en="Meaning">Bedeutung</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="footnote" id="params-note"></p>
+    </section>
+
+    <!-- ============ VALIDATION ============ -->
+    <section class="compare" aria-labelledby="val-title">
+      <div class="sec-head">
+        <p class="eyebrow" data-en="Validation">Validierung</p>
+        <h2 class="h-section" id="val-title" data-en="Is the pricer right?">Stimmt der Pricer?</h2>
+      </div>
+      <p class="lead" data-en="Before the calibration uses it, the COS pricer matches the Fang–Oosterlee reference prices to 10⁻⁸, the Black–Scholes limit to 10⁻⁷ and a Monte Carlo simulation (Andersen’s QE scheme, 400,000 paths) on all 45 test prices within 1.6 standard errors.">Bevor die Kalibrierung ihn nutzt, trifft der COS-Pricer die Referenzpreise von Fang und Oosterlee auf 10⁻⁸ genau, den Black-Scholes-Grenzfall auf 10⁻⁷ und eine Monte-Carlo-Simulation (QE-Schema nach Andersen, 400.000 Pfade) bei allen 45 Testpreisen innerhalb von 1,6 Standardfehlern.</p>
+      <div class="two-col">
+        <div class="panel">
+          <h3 data-en="COS versus Monte Carlo">COS gegen Monte Carlo</h3>
+          <table class="mini" id="timing">
+            <thead><tr><th data-en="Method">Methode</th><th data-en="Time, 15 strikes">Zeit, 15 Strikes</th><th data-en="Max. error">Max. Fehler</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="footnote" data-en="COS with N = 512 is used: about 3,000 times faster than 400,000 Monte Carlo paths at an error eight orders of magnitude smaller.">Verwendet wird COS mit N = 512: etwa 3.000-mal schneller als 400.000 Monte-Carlo-Pfade bei einem um acht Größenordnungen kleineren Fehler.</p>
+        </div>
+        <div class="panel">
+          <h3 data-en="Parameter recovery">Parameter-Recovery</h3>
+          <table class="mini" id="recovery">
+            <thead><tr><th></th><th data-en="True">Wahr</th><th data-en="Mean of 30">Mittel aus 30</th><th data-en="Std. dev.">Std.-Abw.</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="footnote" id="recovery-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ METHOD ============ -->
+    <section class="model" id="methodik" aria-labelledby="model-title">
+      <div>
+        <p class="eyebrow" data-en="Method">Methodik</p>
+        <h2 id="model-title" data-en="How the calibration works">So funktioniert die Kalibrierung</h2>
+      </div>
+      <div class="model-copy">
+        <p data-en="Model: under the risk-neutral measure the variance follows a mean-reverting square-root process, correlated with the price (parameters v₀, κ, θ, ξ, ρ). The characteristic function uses the formulation of Albrecher et al., which avoids the branch-cut jump of Heston’s original form; prices come from the COS method of Fang and Oosterlee.">Modell: Unter dem risikoneutralen Maß folgt die Varianz einem mean-reverting Wurzelprozess, korreliert mit dem Kurs (Parameter v₀, κ, θ, ξ, ρ). Die charakteristische Funktion nutzt die Formulierung von Albrecher et al., die den Sprung über den Branch Cut der ursprünglichen Heston-Form vermeidet; die Preise liefert die COS-Methode von Fang und Oosterlee.</p>
+        <p data-en="Data: the full SPY option chain and the 13-week T-bill from Yahoo Finance. Forwards per expiry come from put-call parity near the money, discounting from the T-bill. Filters remove quotes without a bid, crossed or wide quotes, in-the-money options, strikes outside 0.8 to 1.2 of the forward, and stale outliers that sit far from their neighbouring strikes.">Daten: die komplette SPY-Optionskette und die 13-wöchige T-Bill von Yahoo Finance. Forwards je Laufzeit kommen aus der Put-Call-Parität am Geld, das Diskontieren aus der T-Bill. Filter entfernen Quotes ohne Bid, gekreuzte oder breite Quotes, Optionen im Geld, Strikes außerhalb von 0,8 bis 1,2 des Forwards und veraltete Ausreißer, die weit von ihren Nachbar-Strikes liegen.</p>
+        <p data-en="Fit: minimise the squared implied-volatility errors with equal total weight per expiry, first with a short differential-evolution search, then with trust-region least squares. Limits: SPY options are American while the model is European, the quotes are free and delayed, there is a single snapshot so far, and a diffusion cannot produce the steep short-dated skew; jumps (Bates) would be the natural next step.">Fit: Minimiert werden die quadrierten Fehler der impliziten Volatilität mit gleichem Gesamtgewicht je Laufzeit, zuerst mit einer kurzen Differential-Evolution-Suche, dann mit Trust-Region-Kleinste-Quadrate. Grenzen: SPY-Optionen sind amerikanisch, das Modell europäisch, die Quotes sind kostenlos und verzögert, es gibt bisher nur einen Snapshot, und eine Diffusion kann den steilen kurzfristigen Skew nicht erzeugen; Sprünge (Bates) wären der naheliegende nächste Schritt.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <div class="footer-meta"><span>Heston Calibration</span><span data-en="One market snapshot, no trading recommendation">Ein Markt-Snapshot, keine Handelsempfehlung</span></div>
+    <div class="header-inner footer-bar">
+      <a class="nav-tab" href="https://janmweber.com/#top">Jan Weber</a>
+      <span class="header-rule" aria-hidden="true"></span>
+      <a class="nav-tab" href="https://janmweber.com/#work" data-en="Projects">Projekte</a>
+      <a class="nav-tab" href="https://janmweber.com/#contact" data-en="Contact">Kontakt</a>
+    </div>
+  </footer>
+</body>
+</html>

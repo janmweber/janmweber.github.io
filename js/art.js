@@ -84,9 +84,16 @@
     const k = Math.min(2, Math.floor(v * 3)), w = v * 3 - k;
     return [(u - 0.5) * 4.2, volHeight(u, k / 2) * 2.1 - 0.7, (k - 1) * 0.75 + (w - 0.5) * 0.35];
   }
+  // Heston icon: implied volatility surface over moneyness and expiry, steep skew at the short end
+  function ivSurface(u, v) {
+    const m = -0.2 + 0.4 * u, T = 0.04 + 1.5 * v * v, skew = 0.55 / Math.sqrt(T + 0.06), curv = 1.6 / (T + 0.25);
+    const iv = 0.19 - skew * 0.09 * m + curv * 0.35 * m * m + 0.03 * Math.exp(-T * 3);
+    return [(u - 0.5) * 3.6, iv * 13 - 2.9, (v - 0.5) * 2.6];
+  }
   const SHAPES = {
     hedge: { f: hedge, tilt: 0.42, zoom: 1.25, swing: 0.55, yaw0: -0.3 },
     volribbons: { f: volRibbons, tilt: 0.55, zoom: 1.2, swing: 0.45, yaw0: -0.4 },
+    ivsurface: { f: ivSurface, tilt: 0.34, zoom: 1.2, swing: 0.45, yaw0: -0.6 },
     trefoil: { closed: true, f: trefoil, tilt: 0.35 },
     mixture: { f: polar(3, (x, z) => 2.3 * g2(x, z, -0.9, -0.35, 0.72) + 1.55 * g2(x, z, 1.05, 0.55, 0.62) + 0.7 * g2(x, z, 0.3, -1.4, 0.5)), tilt: 0.7, zoom: 1.45 },
     bell: { f: polar(3, (x, z) => 2.8 * g2(x, z, 0, 0, 0.85)), tilt: 0.5, zoom: 1.1 },
